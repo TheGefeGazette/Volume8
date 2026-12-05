@@ -96,17 +96,28 @@ export async function GET(request: NextRequest) {
 
     const tokenData = await tokenResponse.json();
 
-    if (!tokenResponse.ok) {
-        console.error("Yahoo token exchange failed.");
+   if (!tokenResponse.ok) {
+    const yahooError =
+        typeof tokenData.error === "string" &&
+        /^[a-zA-Z0-9_]+$/.test(tokenData.error)
+            ? tokenData.error
+            : "unknown_error";
 
-        return NextResponse.json(
-            {
-                success: false,
-                error: "Yahoo token exchange failed.",
-            },
-            { status: tokenResponse.status }
-        );
-    }
+    console.error("Yahoo token exchange failed:", {
+        status: tokenResponse.status,
+        error: yahooError,
+    });
+
+    return NextResponse.json(
+        {
+            success: false,
+            error: "Yahoo token exchange failed.",
+            status: tokenResponse.status,
+            yahoo_error: yahooError,
+        },
+        { status: tokenResponse.status }
+    );
+}
 
     const accessToken =
         typeof tokenData.access_token === "string"
