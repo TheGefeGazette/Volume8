@@ -66,15 +66,40 @@ export async function GET() {
     );
 
     if (!yahooResponse.ok) {
-        return NextResponse.json(
-            {
-                success: false,
-                error: "Unable to retrieve Yahoo fantasy leagues.",
-                status: yahooResponse.status,
-            },
-            { status: yahooResponse.status }
-        );
-    }
+    const challenge =
+        yahooResponse.headers.get("www-authenticate") ?? "";
+
+    const errorCode =
+        challenge.match(/error="([a-zA-Z0-9_-]+)"/i)?.[1] ??
+        "not_provided";
+
+    const errorBody = await yahooResponse.text();
+
+    const diagnostic = /insufficient.scope/i.test(errorBody)
+        ? "insufficient_scope"
+        : /invalid.token/i.test(errorBody)
+            ? "invalid_token"
+            : /expired.token|token.expired/i.test(errorBody)
+                ? "expired_token"
+                : "unknown";
+
+    console.error("Yahoo Fantasy API request failed:", {
+        status: yahooResponse.status,
+        errorCode,
+        diagnostic,
+    });
+
+    return NextResponse.json(
+        {
+            success: false,
+            error: "Unable to retrieve Yahoo fantasy leagues.",
+            status: yahooResponse.status,
+            yahoo_error: errorCode,
+            diagnostic,
+        },
+        { status: yahooResponse.status }
+    );
+}
 
     const yahooData = await yahooResponse.json();
 
