@@ -212,9 +212,25 @@ export async function GET(request: NextRequest) {
     }
 
     const response = NextResponse.json({
-        success: true,
-        message: "The Gefe Gazette successfully connected to Yahoo.",
-    });
+    success: true,
+    message: "The Gefe Gazette successfully connected to Yahoo.",
+    diagnostic: {
+        scope: typeof tokenData.scope === "string"
+            ? tokenData.scope
+            : "not_provided",
+        token_type: typeof tokenData.token_type === "string"
+            ? tokenData.token_type
+            : "not_provided",
+        expires_in: expiresIn,
+        has_access_token: Boolean(accessToken),
+        has_refresh_token: Boolean(refreshToken),
+        response_fields: Object.keys(tokenData),
+    },
+}, {
+    headers: {
+        "Cache-Control": "no-store",
+    },
+});
 
     response.cookies.set("yahoo_oauth_state", "", {
         httpOnly: true,
