@@ -38,7 +38,6 @@ export async function GET() {
     authorizationUrl.searchParams.set("client_id", clientId);
     authorizationUrl.searchParams.set("redirect_uri", redirectUri);
     authorizationUrl.searchParams.set("response_type", "code");
-authorizationUrl.searchParams.set("scope", "fspt-r");
 authorizationUrl.searchParams.set("prompt", "consent");
 authorizationUrl.searchParams.set("state", state);
 
