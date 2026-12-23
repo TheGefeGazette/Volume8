@@ -12,6 +12,7 @@ import { SectionEditorTabs } from "@/components/section-editor-tabs";
 type EditionEditorShellProps = {
     initialEditionType: string;
     savedSectionBodies: Record<string, string>;
+    savedHiddenSections: string[];
     savedSectionGifUrls: Record<string, string>;
     initialActiveSlug?: string;
     initialVolumeNumber: number | null;
@@ -61,6 +62,7 @@ type EditionEditorShellProps = {
 export function EditionEditorShell({
     initialEditionType,
     savedSectionBodies,
+    savedHiddenSections,
     savedSectionGifUrls,
     initialActiveSlug,
     editionId,
@@ -141,6 +143,7 @@ export function EditionEditorShell({
                 <div className="editor-shell">
                     <SectionEditorTabs
                         savedSectionBodies={savedSectionBodies}
+                        savedHiddenSections={savedHiddenSections}
                         savedSectionGifUrls={savedSectionGifUrls}
                         initialActiveSlug={initialActiveSlug}
                         editionId={editionId}

@@ -16,7 +16,7 @@ export default async function EditionPage({
   const { data: edition, error: editionError } = await supabase
     .from("editions")
     .select(
-      "id, title, subtitle, slug, publication_date, volume_number, issue_number, picks_tagline, edition_type"
+      "id, title, subtitle, slug, publication_date, volume_number, issue_number, picks_tagline, edition_type, hidden_sections"
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -67,16 +67,24 @@ export default async function EditionPage({
     .select("recipient")
     .eq("edition_id", edition.id)
     .maybeSingle();
-  const orderedSections = sections
-    ? [
-      ...sections.filter(
-        (section) => section.slug !== "next-weeks-picks"
-      ),
-      ...sections.filter(
-        (section) => section.slug === "next-weeks-picks"
-      ),
-    ]
-    : [];
+  const hiddenSections = edition.hidden_sections ?? [];
+
+  const visibleSections = (sections ?? []).filter(
+    (section) => !hiddenSections.includes(section.slug)
+  );
+
+  const welcomeSection = visibleSections.find(
+    (section) => section.slug === "welcome"
+  );
+
+  const orderedSections = [
+    ...visibleSections.filter(
+      (section) => section.slug !== "next-weeks-picks"
+    ),
+    ...visibleSections.filter(
+      (section) => section.slug === "next-weeks-picks"
+    ),
+  ];
 
   const formattedPublicationDate = edition.publication_date
     ? new Date(`${edition.publication_date}T00:00:00`).toLocaleDateString(
@@ -229,53 +237,57 @@ export default async function EditionPage({
             !sectionsError &&
             orderedSections.length > 0 && (
               <>
-                <div className="preview-opening-layout">
-                  <section className="story-section preview-welcome-story">
+                {welcomeSection && (
+                  <div className="preview-opening-layout">
+                    <section className="story-section preview-welcome-story">
 
-                    {!sidebarBoxesError && sidebarBoxes && sidebarBoxes.length > 0 && (
-                      <aside className="edition-sidebar">
-                        {sidebarBoxes.map((box) => (
-                          <div
-                            className="optional-module"
-                            key={box.id}
-                          >
-                            {box.title && <h4>{box.title}</h4>}
-
+                      {!sidebarBoxesError && sidebarBoxes && sidebarBoxes.length > 0 && (
+                        <aside className="edition-sidebar">
+                          {sidebarBoxes.map((box) => (
                             <div
-                              className="story-body"
-                              dangerouslySetInnerHTML={{
-                                __html:
-                                  box.body_html ||
-                                  "<p>This newspaper box remains unwritten.</p>",
-                              }}
-                            />
-                          </div>
-                        ))}
-                      </aside>
-                    )}
+                              className="optional-module"
+                              key={box.id}
+                            >
+                              {box.title && <h4>{box.title}</h4>}
 
-                    <div
-                      className="story-body"
-                      dangerouslySetInnerHTML={{
-                        __html:
-                          orderedSections[0].body_html ||
-                          "<p>This section remains unwritten.</p>",
-                      }}
-                    />
-
-                    {orderedSections[0].gif_url &&
-                      !(sections[0].body_html || "").includes("<img") && (
-                        <img
-                          className="story-gif"
-                          src={orderedSections[0].gif_url}
-                          alt={`${orderedSections[0].title} GIF`}
-                        />
+                              <div
+                                className="story-body"
+                                dangerouslySetInnerHTML={{
+                                  __html:
+                                    box.body_html ||
+                                    "<p>This newspaper box remains unwritten.</p>",
+                                }}
+                              />
+                            </div>
+                          ))}
+                        </aside>
                       )}
-                  </section>
-                </div>
 
+                      <div
+                        className="story-body"
+                        dangerouslySetInnerHTML={{
+                          __html:
+                            welcomeSection.body_html ||
+                            "<p>This section remains unwritten.</p>",
+                        }}
+                      />
+
+                      {welcomeSection.gif_url &&
+                        !(welcomeSection.body_html || "").includes("<img") && (
+                          <img
+                            className="story-gif"
+                            src={welcomeSection.gif_url}
+                            alt={`${welcomeSection.title} GIF`}
+                          />
+                        )}
+                    </section>
+                  </div>
+
+                )}
                 <div className="preview-full-width-stories">
-                  {orderedSections.slice(1).map((section) => {
+                  {orderedSections.filter(
+                    (section) => section.slug !== "welcome"
+                  ).map((section) => {
                     const bodyHtml =
                       section.body_html ||
                       "<p>This section remains unwritten.</p>";

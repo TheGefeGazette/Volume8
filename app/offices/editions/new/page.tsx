@@ -51,6 +51,7 @@ export default async function NewEditionPage({
     roster_image_url_2: string | null;
     sort_order: number | null;
   }[] = [];
+
   let savedSidebarBoxes: {
     id: number;
     title: string | null;
@@ -68,6 +69,7 @@ export default async function NewEditionPage({
     volume_number: number | null;
     issue_number: number | null;
     picks_tagline: string | null;
+    hidden_sections: string[];
   } | null = null;
   let savedSectionBodies: Record<string, string> = {};
 
@@ -85,7 +87,7 @@ export default async function NewEditionPage({
     const { data } = await supabase
       .from("editions")
       .select(
-        "title, subtitle, edition_type, publication_date, volume_number, issue_number, picks_tagline"
+        "title, subtitle, edition_type, publication_date, volume_number, issue_number, picks_tagline, hidden_sections"
       )
       .eq("id", editionId)
       .single();
@@ -284,6 +286,7 @@ export default async function NewEditionPage({
         <EditionEditorShell
           initialEditionType={savedEdition?.edition_type ?? "regular_season"}
           savedSectionBodies={savedSectionBodies}
+          savedHiddenSections={savedEdition?.hidden_sections ?? []}
           savedSectionGifUrls={savedSectionGifUrls}
           initialActiveSlug={activeSection}
           editionId={editionId}

@@ -17,6 +17,7 @@ import { SidebarBoxesEditor } from "@/components/sidebar-boxes-editor";
 
 type SectionEditorTabsProps = {
     savedSectionBodies: Record<string, string>;
+    savedHiddenSections: string[];
     savedSectionGifUrls: Record<string, string>;
     initialActiveSlug?: string;
     editionId?: string;
@@ -66,6 +67,7 @@ type SectionEditorTabsProps = {
 
 export function SectionEditorTabs({
     savedSectionBodies,
+    savedHiddenSections,
     savedSectionGifUrls,
     initialActiveSlug,
     editionId,
@@ -203,6 +205,28 @@ export function SectionEditorTabs({
                         <div className="editor-paper">
                             <p className="eyebrow">{section.title}</p>
                             <h2>{section.heading}</h2>
+                            <label
+    style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "0.5rem",
+        margin: "0.75rem 0",
+        fontSize: "0.85rem",
+        cursor: "pointer",
+    }}
+>
+    <input
+        type="checkbox"
+        name="hiddenSections"
+        value={section.slug}
+        defaultChecked={savedHiddenSections.includes(section.slug)}
+        style={{
+            width: "auto",
+            margin: 0,
+        }}
+    />
+    Hide this section from the published edition
+</label>
 
                             {customSections.some(
                                 (customSection) => customSection.slug === section.slug

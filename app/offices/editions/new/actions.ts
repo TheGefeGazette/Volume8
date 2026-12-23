@@ -107,6 +107,9 @@ export async function saveDraft(formData: FormData) {
     const subtitleValue = formData.get("subtitle");
     const editionTypeValue = formData.get("editionType");
     const picksTaglineValue = formData.get("picksTagline");
+    const hiddenSections = formData
+    .getAll("hiddenSections")
+    .filter((value): value is string => typeof value === "string");
     const publicationDateValue = formData.get("publicationDate");
     const volumeNumberValue = formData.get("volumeNumber");
     const issueNumberValue = formData.get("issueNumber");
@@ -554,6 +557,7 @@ export async function saveDraft(formData: FormData) {
                 volume_number: volumeNumber,
                 issue_number: issueNumber,
                 picks_tagline: picksTagline,
+                hidden_sections: hiddenSections,
                 status: isPublishing ? "published" : "draft",
             })
             .eq("id", editionId);
@@ -680,6 +684,7 @@ export async function saveDraft(formData: FormData) {
             volume_number: volumeNumber,
             issue_number: issueNumber,
             picks_tagline: picksTagline,
+            hidden_sections: hiddenSections,
             status: isPublishing ? "published" : "draft",
         })
         .select("id")
